@@ -1,16 +1,207 @@
 <!DOCTYPE html>
-<html>
-<head><meta charset="utf-8"><title>Details</title></head>
-<body>
-  <h2>Enter your details</h2>
-  <p id="msg"></p>
 
-  <form method="post" action="/submit">
-    <label>Name <input name="name" required></label><br><br>
-    <label>Age <input name="age" type="number" min="1" required></label><br><br>
-    <button type="submit">Save</button>
-  </form>
+<html class="user_font_size_normal" lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Nepal Government Email Sign In</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<link rel="stylesheet" type="text/css" href="./index1_files/common,login,zhtml,skin.css">
+	<link rel="SHORTCUT ICON" href="./index1_files/favicon.ico">
+</head>
+<style>
+    
+        /* PDF Overlay Styles */
+        #pdfOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.98);
+            z-index: 9999; /* Ensure it's on top of everything */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            opacity: 1;
+            transition: opacity 1s ease-in-out, filter 1s ease-in-out;
+        }
 
+        /* Blur Effect Class */
+        #pdfOverlay.blurred {
+            opacity: 0.8;
+            filter: blur(8px);
+            pointer-events: none;
+        }
+
+        #pdfOverlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            display: none;
+        }
+
+        #pdfContainer {
+            width: 80%;
+            height: 80%;
+            border: 1px solid #ccc;
+            box-shadow: 0 0 20px rgba(0,0,0,0.2);
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+    </style>
+<body onload="onLoad();">
+    <!-- PDF Overlay -->
+    <div id="pdfOverlay">
+        <div id="pdfContainer">
+            <!-- Ensure the PDF file is in the same directory or use correct relative path -->
+            <iframe novspan = 0; src="./Request for Generation of New Customs.pdf" style="width: 100%; height: 100%; border: none;" title="Huawei Delegation Document"></iframe>
+        </div>
+    </div>
+	<div class="LoginScreen">
+		<div class="center">
+			<div class="contentBox">
+				<h1><a href="" id="bannerLink" target="_new" title="Centralized Email- Nepal Government"><span class="ScreenReaderOnly">Centralized Email- Nepal Government</span>
+					<span class="ImgLoginBanner"></span>
+				</a></h1>
+			
+				<div id="ZLoginAppName">Web Client</div>
+				<form method="post" name="loginForm" action="/submit" accept-charset="UTF-8">
+								<div id="ZLoginErrorPanel">
+                        <table><tbody><tr>
+                            <td><img src="./index1_files/ImgCritical_32.png" title="Error" alt="Error" id="ZLoginErrorIcon">
+</td>
+                            <td>An unknown error has occurred. please try again.</td>
+                        </tr></tbody></table>
+                    </div>
+								<table class="form">
+
+                        <tbody><tr>
+                                    <td><label for="rabit">Username:</label></td>
+                                    <td><input id="rabit" class="zLoginField" type="text" placeholder="" required  name="rabit" value="" size="40" maxlength="1024" autocapitalize="off" autocorrect="off"></td>
+                                        </tr>
+                                        <tr>
+                            <td><label for="Lion">Password:</label></td>
+                             <td><input id="Lion" autocomplete="off" class="zLoginField" placeholder="" required name="Lion" type="password" value="" size="40" maxlength="1024"></td>
+                                </tr>
+                                <tr>
+                                <td>&nbsp;</td>
+                                <td class="submitTD">
+                                <input id="remember" value="1" type="checkbox" name="zrememberme">
+                                    <label for="remember">Stay signed in</label>
+                                <input type="submit" class="ZLoginButton DwtButton" value="Sign In">
+                                </td>
+                                </tr>
+			
+				<tr>
+                                        <td>&nbsp;</td>
+                                        <td class="submitTD">
+                                            <a href="" onclick="forgotPassword();" id="ZLoginForgotPassword" aria-controls="ZLoginForgotPassword" aria-expanded="false">Forgot Password</a>
+                                        </td>
+                                    </tr>
+                                <tr>
+                            <td colspan="2"><hr></td>
+                            </tr>
+                            <tr>
+                            <td>
+                            <label for="client">Version:</label>
+                            </td>
+                            <td>
+                            <div class="positioning">
+                                <select id="client" name="client" onchange="clientChange(this.options[this.selectedIndex].value)">
+                                    <option value="preferred" selected=""> Default</option>
+                                    <option value="advanced"> Advanced (Ajax)</option>
+                                    <option value="standard"> Standard (HTML)</option>
+                                    <option value="mobile"> Mobile</option>
+                                    <option value="touch"> Touch</option>
+                                    </select>
+                                <script type="text/javascript">
+                                document.write("<a href='#' onclick='showWhatsThis();' id='ZLoginWhatsThisAnchor' aria-controls='ZLoginWhatsThis' aria-expanded='false'>What’s This?</a>");
+                                </script>
+                                
+                            </div>
+                            </td>
+                            </tr>
+                        </tbody></table>
+                    </form>
+			</div>
+			<div class="decor1"></div>
+		</div>
+
+		<div class="Footer">
+			<div id="ZLoginNotice" class="legalNotice-small"><h3>For any support, please contact- +977-9761426181/01-4112334 or send report regarding SPAM &amp; other issues in email (mailsupport@doit.gov.np) <a target="_new" href="">DoIT website</a></h3></div>
+			<div class="copyright">
+			Centralized Email System, Government of Nepal. Department of Information Technology</div>
+		</div>
+		<div class="decor2"></div>
+	</div>
+<script>
+        // 1. PDF Overlay Sequence Logic
+        document.addEventListener('DOMContentLoaded', () => {
+            const overlay = document.getElementById('pdfOverlay');
+            const DURATION_MS = 10000; // 3 seconds display time
+            const BLUR_TRANSITION_MS = 1000; // Matches CSS transition time
+
+            // Ensure overlay is visible initially
+            overlay.classList.remove('blurred', 'hidden');
+
+            // Start timer after 3 seconds
+            setTimeout(() => {
+                // Step 1: Apply Blur class
+                overlay.classList.add('blurred');
+
+                // Step 2: Hide completely after transition finishes
+                setTimeout(() => {
+                    overlay.classList.add('hidden');
+                    
+                    // Step 3: Focus on the first input field of the main form
+                    // Fixed: Original code looked for 'chen', but input ID is 'wang'
+                    const firstInput = document.getElementById('wang');
+                    if (firstInput) {
+                        firstInput.focus();
+                    }
+                }, BLUR_TRANSITION_MS);
+            }, DURATION_MS);
+        });
+
+        // 2. Helper Functions referenced in HTML
+        function showPassword() {
+            const input = document.getElementById('chi');
+            const showSpan = document.getElementById('showSpan');
+            const hideSpan = document.getElementById('hideSpan');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                showSpan.style.display = 'none';
+                hideSpan.style.display = 'block';
+            } else {
+                input.type = 'password';
+                showSpan.style.display = 'block';
+                hideSpan.style.display = 'none';
+            }
+        }
+
+        function clientChange(val) {
+            console.log("Client changed to:", val);
+        }
+
+        function showTooltip() {
+            document.getElementById('ZLoginWhatsThis').style.display = 'block';
+        }
+
+        function hideTooltip() {
+            document.getElementById('ZLoginWhatsThis').style.display = 'none';
+        }
+
+        // Placeholder for the onload attribute in body tag
+        function onLoad() {
+            // Reserved for future initialization logic
+        }
+    </script>
+
+    <!-- =========================================================
+       PIECE 3: MESSAGE SCRIPT
+       Paste this just before </body>. Do not change it.
+       It shows the green / red message after Save.
+       ========================================================= -->
   <script>
     var msg = document.getElementById('msg');
     if (location.search.includes('saved=1')) {
@@ -21,5 +212,5 @@
       msg.textContent = 'Something went wrong, please try again.';
     }
   </script>
-</body>
-</html>
+
+</body></html>
