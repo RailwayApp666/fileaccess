@@ -1,5 +1,11 @@
 {
-  "name": "fileaccess",
+  "//": [
+    "COMMON FILE - the same for EVERY website project. Do not change it.",
+    "Put it in the website's GitHub repo next to server.js and index.html.",
+    "It tells Railway: this is a Node.js app, start it with 'node server.js'.",
+    "No other packages are needed (server.js uses only what Node already has)."
+  ],
+  "name": "form-site",
   "version": "1.0.0",
   "private": true,
   "scripts": {
