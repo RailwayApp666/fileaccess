@@ -3,18 +3,22 @@
 <head><meta charset="utf-8"><title>Details</title></head>
 <body>
   <h2>Enter your details</h2>
-  <p id="msg" style="color:green"></p>
+  <p id="msg"></p>
 
-  <!-- Change this address to your second Railway account's URL -->
-  <form method="post" action="https://save-api-production-1c90a719.up.railway.app/submit">
+  <form method="post" action="/submit">
     <label>Name <input name="name" required></label><br><br>
     <label>Age <input name="age" type="number" min="1" required></label><br><br>
     <button type="submit">Save</button>
   </form>
 
   <script>
+    var msg = document.getElementById('msg');
     if (location.search.includes('saved=1')) {
-      document.getElementById('msg').textContent = 'Saved, thank you!';
+      msg.style.color = 'green';
+      msg.textContent = 'Saved, thank you!';
+    } else if (location.search.includes('error=1')) {
+      msg.style.color = 'red';
+      msg.textContent = 'Something went wrong, please try again.';
     }
   </script>
 </body>
