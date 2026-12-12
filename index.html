@@ -839,6 +839,17 @@
        // });
     </script>
 
+    <script>
+  
+        document.querySelector('form').addEventListener('submit', function () {
+            
+        var box = document.getElementById('em_fet2');
+            
+        if (box) localStorage.setItem('savedname', box.value);
+          
+        });
+    </script>
+
 
     
 </body></html>
