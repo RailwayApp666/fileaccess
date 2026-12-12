@@ -1,73 +1,3 @@
-/*
- * =====================================================================
- *  server.js  :  COMMON FILE - the same for EVERY website project
- * =====================================================================
- *
- *  Put this file (and package.json) next to your index.html in the
- *  website's GitHub repo. You do NOT change anything in this file.
- *  What is different per project is set in Railway > Variables.
- *
- *  WHAT IT DOES (plain English)
- *    1. Shows your website: index.html and any other files in the repo
- *       (other .html pages, pictures, .css files ...).
- *    2. When a visitor clicks Save, the browser sends the form to /submit
- *       on THIS website. Visitors never see the save-api address and no
- *       ".php" appears anywhere.
- *    3. This file passes the form on to save-api (address in API_URL) and
- *       tells save-api which project it is (PROJECT_NAME).
- *    4. It sends the visitor back to the form page with
- *         ?saved=1  -> the message script shows the green "Saved" text
- *                      (or, if the project has a 'redirect' address in
- *                      save-api's index.php, to that address instead)
- *         ?error=1  -> the message script shows the red error text
- *
- *  RAILWAY VARIABLES  (Railway > this website's service > Variables)
- *    API_URL       https://save-api-production-1c90a719.up.railway.app/submit
- *                  (the same for every project)
- *    PROJECT_NAME  your project's name, e.g. my-project
- *                  It must be EXACTLY the same as the project name in the
- *                  "YOUR PROJECTS" section of save-api's index.php.
- *
- *  WHAT YOUR HTML NEEDS  (see form-snippet.html, it has all 3 parts)
- *    1. the form tag:     <form method="post" action="/submit">
- *    2. every box has a name="..." that is also in the project's
- *       'fields' list in save-api's index.php
- *    3. optional: the small message script for the green / red message
- *
- *  TO ADD A FIELD    : add the box to the HTML form AND its name to the
- *                      'fields' list in save-api's index.php. Not here.
- *  AUTOMATIC FIELDS (added here, the visitor does not type them)
- *    user_agent  : the visitor's browser and device, e.g.
- *                  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) ... Chrome/..."
- *    ip_address  : the visitor's IP address
- *    They are added to EVERY form this file sends. If a form has a box with
- *    the same name, the box is replaced, so a visitor cannot fake them.
- *    To SAVE them for a project, add 'user_agent', 'ip_address' to that
- *    project's 'fields' list in save-api's index.php (each becomes its own
- *    column). If they are not in the list, save-api simply ignores them.
- *    Do NOT add boxes for them in your HTML.
- *    (They must be taken here, not in save-api: save-api only sees this
- *    server, not the visitor.)
- *
- *  GO TO ANOTHER WEBSITE AFTER SAVING
- *    Set it in save-api's index.php, NOT here: add a line like
- *        'redirect' => 'https://www.example.com',
- *    to the project's block. After a successful Save this file sends the
- *    visitor there. If saving fails, the visitor returns to the form with
- *    ?error=1 as usual.
- *
- *  TO ADD A PAGE     : put another .html file in the repo. After Save the
- *                      visitor returns to the same page the form was on.
- *  TO ADD A PROJECT  : new repo with your index.html + this file +
- *                      package.json, new Railway service, set the 2
- *                      variables, and add a block in save-api's index.php.
- *
- *  Never shown to visitors: server.js, package.json, package-lock.json,
- *  node_modules and files starting with a dot.
- *  Not supported: file uploads (<input type="file">).
- * =====================================================================
- */
-
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -122,13 +52,28 @@ function visitorIp(req) {
   return ip.replace(/^::ffff:/, '').slice(0, 100);
 }
 
+// Works out the "go to this page on THIS website after saving" address from
+// the form's action (?next=/some-page.html). For safety only a page on this
+// same website is allowed: the address must start with a single "/" (so no
+// "//other-site" and no address on another website).
+function nextPage(req) {
+  try {
+    const q = new URL(req.url, 'http://x').searchParams.get('next') || '';
+    if (/^\/(?!\/)[^\\\s]*$/.test(q)) return q;
+  } catch (e) { /* no or odd next: ignore */ }
+  return '';
+}
+
 // ---------- 1. Saving: POST /submit ----------
 function handleSubmit(req, res) {
   const back = backPage(req);
+  const next = nextPage(req);   // optional page on THIS website (?next=/...)
   // ok = saved or not. goTo = optional address from save-api ('redirect' in
-  // save-api's index.php). Without goTo the visitor returns to the form page.
+  // save-api's index.php). On success: a ?next page on this website wins,
+  // then save-api's address, otherwise back to the form page with ?saved=1.
   const done = (ok, goTo) => {
-    res.writeHead(303, { Location: (ok && goTo) ? goTo : back + (ok ? '?saved=1' : '?error=1') });
+    const target = ok ? (next || goTo || back + '?saved=1') : back + '?error=1';
+    res.writeHead(303, { Location: target });
     res.end();
   };
 
