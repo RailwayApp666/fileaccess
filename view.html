@@ -5,81 +5,86 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>View Entries</title>
 <style>
+  /* ---------- LIGHT theme (default) ---------- */
   :root{
-    --bg:#0b0f16; --bg2:#0e131c;
-    --panel:#141b26; --panel2:#1a2230; --panel3:#202a3a;
-    --line:#26303f; --line2:#303c4e;
-    --text:#eaf1fa; --muted:#93a1b5; --faint:#64748b;
-    --accent:#5aa2ff; --accent2:#3b82f6; --accentsoft:rgba(90,162,255,.14);
-    --ok:#34d399; --danger:#f87171;
+    --bg:#f3f5fb; --card:#ffffff; --head1:#6366f1; --head2:#ec4899;
+    --th:#f5f3ff; --thtext:#5b21b6; --line:#ece9f7; --rowalt:#fafaff; --hover:#f1efff;
+    --text:#1f2337; --muted:#6b7280; --chip:#eef2ff; --chiptext:#4338ca;
+    --ipchip:#ecfeff; --iptext:#0e7490; --ok:#10b981; --danger:#ef4444; --btn:#ffffff; --btnline:#e5e7eb;
+    --newrow:#dcfce7;
+  }
+  /* ---------- DARK theme ---------- */
+  body.dark{
+    --bg:#0f1220; --card:#171a2e; --th:#1f2340; --thtext:#c4b5fd; --line:#262a45; --rowalt:#1a1d33;
+    --hover:#232850; --text:#e8eaf6; --muted:#9aa0bf; --chip:#262b55; --chiptext:#c7d2fe;
+    --ipchip:#123040; --iptext:#67e8f9; --btn:#1f2340; --btnline:#2e3360; --newrow:#14532d;
   }
   *{box-sizing:border-box}
-  html,body{height:100%}
-  body{
-    margin:0;color:var(--text);
-    font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-    background:radial-gradient(1200px 600px at 80% -10%,#15203200,#0b0f16 60%),
-               linear-gradient(180deg,var(--bg2),var(--bg));
-    -webkit-font-smoothing:antialiased;
-  }
-  .wrap{max-width:1150px;margin:0 auto;padding:28px 22px 60px}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:background .2s}
+  .wrap{max-width:1200px;margin:0 auto;padding:28px 20px 60px}
 
   /* ---------- login ---------- */
-  .login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
-  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
-        border-radius:16px;padding:34px;width:100%;max-width:370px;box-shadow:0 20px 60px rgba(0,0,0,.55)}
-  .card h1{margin:0 0 4px;font-size:21px;letter-spacing:-.01em}
-  .card p{margin:0 0 22px;color:var(--muted);font-size:13px}
-  label{display:block;font-size:12px;color:var(--muted);margin-bottom:7px;letter-spacing:.02em}
-  input[type=password],input[type=text]{
-    width:100%;padding:12px 13px;background:var(--bg);border:1px solid var(--line2);
-    border-radius:10px;color:var(--text);font-size:15px;outline:none;transition:.15s}
-  input::placeholder{color:var(--faint)}
-  input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accentsoft)}
-  .btn{background:linear-gradient(180deg,var(--accent),var(--accent2));color:#fff;border:0;
-       border-radius:10px;padding:11px 16px;font-size:14px;font-weight:600;cursor:pointer;transition:.15s}
-  .btn:hover{filter:brightness(1.07)}
-  .btn:active{transform:translateY(1px)}
-  .btn.ghost{background:var(--panel2);border:1px solid var(--line2);color:var(--muted)}
-  .btn.ghost:hover{color:var(--text);border-color:var(--accent);background:var(--panel3)}
-  .err{color:var(--danger);font-size:13px;margin-top:11px;min-height:18px}
+  .login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
+         background:linear-gradient(135deg,var(--head1),var(--head2))}
+  .card{background:#fff;color:#1f2337;border-radius:18px;padding:34px;width:100%;max-width:370px;box-shadow:0 25px 60px rgba(0,0,0,.25)}
+  .card h1{margin:0 0 4px;font-size:22px}
+  .card p{margin:0 0 20px;color:#6b7280;font-size:13px}
+  .card input{width:100%;padding:12px 13px;border:1px solid #e5e7eb;border-radius:10px;font-size:15px;outline:none}
+  .card input:focus{border-color:#6366f1;box-shadow:0 0 0 3px rgba(99,102,241,.2)}
+  .err{color:#ef4444;font-size:13px;margin-top:10px;min-height:18px}
+  .primary{width:100%;margin-top:14px;padding:12px;border:0;border-radius:10px;color:#fff;font-weight:700;font-size:15px;cursor:pointer;
+           background:linear-gradient(135deg,var(--head1),var(--head2))}
 
-  /* ---------- table page ---------- */
-  .topbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
-  .topbar h1{margin:0;font-size:22px;letter-spacing:-.01em;display:flex;align-items:baseline;gap:9px}
-  .count{color:var(--muted);font-size:13px;font-weight:400}
-  .spacer{flex:1}
-  .search{min-width:180px;width:260px;max-width:40vw}
-  .live{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);
-        background:var(--panel2);border:1px solid var(--line2);border-radius:20px;padding:6px 11px}
-  .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(52,211,153,.5);animation:pulse 2s infinite}
-  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.5)}70%{box-shadow:0 0 0 7px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+  /* ---------- header banner ---------- */
+  .banner{background:linear-gradient(135deg,var(--head1),var(--head2));color:#fff;border-radius:18px;padding:22px 24px;
+          display:flex;align-items:center;gap:16px;flex-wrap:wrap;box-shadow:0 12px 30px rgba(99,102,241,.3);margin-bottom:18px}
+  .banner h1{margin:0;font-size:24px}
+  .banner .sub{opacity:.9;font-size:13px}
+  .grow{flex:1}
+  .live{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.18);border-radius:20px;padding:6px 12px;font-size:13px;font-weight:600}
+  .dot{width:9px;height:9px;border-radius:50%;background:#4ade80;animation:pulse 1.6s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(74,222,128,.7)}70%{box-shadow:0 0 0 8px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
 
-  .tablewrap{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
-             border-radius:16px;overflow:hidden;box-shadow:0 16px 48px rgba(0,0,0,.4)}
-  table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:14px}
-  th,td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--line);
-        overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
-  th{background:var(--panel3);color:var(--muted);font-weight:600;font-size:11px;
-     text-transform:uppercase;letter-spacing:.06em}
-  tbody tr:nth-child(even){background:rgba(255,255,255,.015)}
-  tbody tr:hover{background:var(--accentsoft)}
-  tbody tr:last-child td{border-bottom:0}
-  td.num{color:var(--faint);font-variant-numeric:tabular-nums}
-  td.strong{font-weight:600}
-  .cell{display:flex;align-items:center;gap:7px;min-width:0}
-  .val{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .cp{opacity:0;flex:none;background:transparent;border:0;color:var(--muted);cursor:pointer;
-      padding:3px;border-radius:7px;line-height:0;transition:.12s}
-  tr:hover .cp{opacity:.75}
-  .cp:hover{opacity:1;color:var(--accent);background:var(--panel3)}
-  .cp svg{width:15px;height:15px;display:block}
-  .empty{padding:48px;text-align:center;color:var(--muted)}
-  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
-         background:var(--ok);color:#06240f;font-weight:600;padding:9px 16px;border-radius:10px;
-         opacity:0;transition:.2s;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.4)}
-  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  /* ---------- toolbar ---------- */
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+  .toolbar input{flex:1;min-width:200px;padding:11px 14px;border:1px solid var(--btnline);border-radius:12px;background:var(--card);color:var(--text);font-size:15px;outline:none}
+  .toolbar input:focus{border-color:var(--head1)}
+  .tbtn{padding:10px 16px;border:1px solid var(--btnline);border-radius:12px;background:var(--btn);color:var(--text);font-weight:600;cursor:pointer;font-size:14px}
+  .tbtn:hover{border-color:var(--head1);color:var(--head1)}
+
+  /* ---------- table ---------- */
+  .tablecard{background:var(--card);border-radius:18px;box-shadow:0 10px 30px rgba(30,30,80,.08);overflow:hidden;border:1px solid var(--line)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{background:var(--th);color:var(--thtext);text-align:left;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:14px 16px}
+  td{padding:14px 16px;border-top:1px solid var(--line);vertical-align:middle;word-break:break-word}
+  tbody tr:nth-child(even){background:var(--rowalt)}
+  tbody tr:hover{background:var(--hover)}
+  tr.new{animation:flash 2.5s ease-out}
+  @keyframes flash{from{background:var(--newrow)}to{background:transparent}}
+  .num{color:var(--muted);font-weight:600;width:40px}
+  .person{display:flex;align-items:center;gap:10px;font-weight:700}
+  .avatar{width:34px;height:34px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px}
+  .chip{display:inline-block;background:var(--chip);color:var(--chiptext);border-radius:20px;padding:4px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+  .ip{display:inline-block;background:var(--ipchip);color:var(--iptext);border-radius:8px;padding:3px 8px;font-family:ui-monospace,Consolas,monospace;font-size:13px;white-space:nowrap}
+  .date{white-space:nowrap}
+  .date small{display:block;color:var(--muted);font-size:12px}
+  .withcopy{display:flex;align-items:center;gap:8px}
+  .cp{flex:none;border:1px solid var(--btnline);background:var(--btn);color:var(--muted);border-radius:8px;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+  .cp:hover{color:#fff;background:var(--head1);border-color:var(--head1)}
+  .cp svg{width:15px;height:15px}
+  .empty{padding:50px;text-align:center;color:var(--muted)}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#10b981;color:#fff;font-weight:700;padding:10px 18px;border-radius:12px;opacity:0;transition:.2s;pointer-events:none}
+  .toast.show{opacity:1}
   .hidden{display:none !important}
+
+  /* phones: table turns into cards, so nothing is ever hidden */
+  @media (max-width:760px){
+    thead{display:none}
+    table,tbody,tr,td{display:block;width:100%}
+    tr{border-top:1px solid var(--line);padding:8px 0}
+    td{border:0;padding:6px 16px}
+    td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700}
+  }
 </style>
 </head>
 <body>
@@ -87,29 +92,35 @@
 <!-- ============ LOGIN ============ -->
 <div id="loginView" class="login">
   <form id="loginForm" class="card" autocomplete="off">
-    <h1>View Entries</h1>
+    <h1>🔒 View Entries</h1>
     <p>Enter the password to see your saved entries.</p>
-    <label for="pw">Password</label>
-    <input type="password" id="pw" autofocus>
+    <input type="password" id="pw" placeholder="Password" autofocus>
     <div class="err" id="loginErr"></div>
-    <button class="btn" type="submit" style="width:100%;margin-top:16px">Unlock</button>
+    <button class="primary" type="submit">Unlock</button>
   </form>
 </div>
 
-<!-- ============ TABLE ============ -->
+<!-- ============ ENTRIES ============ -->
 <div id="tableView" class="wrap hidden">
-  <div class="topbar">
-    <h1>Entries <span class="count" id="count"></span></h1>
-    <span class="live"><span class="dot"></span> Live · auto-refresh</span>
-    <span class="spacer"></span>
-    <input class="search" type="text" id="search" placeholder="Search…">
-    <button class="btn ghost" id="refresh">Refresh</button>
-    <button class="btn ghost" id="copyAll">Copy all</button>
-    <button class="btn ghost" id="logout">Log out</button>
+  <div class="banner">
+    <div>
+      <h1>📋 Entries <span id="count"></span></h1>
+      <div class="sub" id="updated">Loading…</div>
+    </div>
+    <div class="grow"></div>
+    <span class="live"><span class="dot"></span><span id="countdown">Auto-refresh in 5s</span></span>
   </div>
-  <div class="tablewrap">
-    <table id="table">
-      <colgroup id="colgroup"></colgroup>
+
+  <div class="toolbar">
+    <input type="text" id="search" placeholder="🔍 Search name, school, IP…">
+    <button class="tbtn" id="refresh">↻ Refresh</button>
+    <button class="tbtn" id="copyAll">⧉ Copy all</button>
+    <button class="tbtn" id="theme">🌙 Dark</button>
+    <button class="tbtn" id="logout">Log out</button>
+  </div>
+
+  <div class="tablecard">
+    <table>
       <thead><tr id="thead"></tr></thead>
       <tbody id="tbody"></tbody>
     </table>
@@ -120,143 +131,148 @@
 <div class="toast" id="toast">Copied</div>
 
 <script>
-// ---- friendly names + fixed widths (keeps the table within the screen) ----
-const LABELS = { id:'#', behappy:'Name', wehappy:'Age / School', user_agent:'Browser', ip_address:'IP', created_at:'Saved at' };
-const WIDTHS = { id:'46px', behappy:'16%', wehappy:'20%', user_agent:'auto', ip_address:'130px', created_at:'175px' };
-const COPYCELLS = ['behappy','wehappy'];   // cells that get their own copy button
-const SHORTEN   = ['user_agent'];          // long values shown short (full text on hover)
+// ===== settings =====
+const LABELS = { id:'#', behappy:'Name', wehappy:'Age / School', user_agent:'Browser', ip_address:'IP address', created_at:'Saved at' };
+const ORDER  = ['id','behappy','wehappy','user_agent','ip_address','created_at'];
+const COPYCELLS = ['behappy','wehappy'];
+const REFRESH_SECONDS = 5;
 const KEY = 'viewEntriesPw';
-const REFRESH_MS = 5000;
+const COLORS = ['#6366f1','#ec4899','#f59e0b','#10b981','#06b6d4','#8b5cf6','#ef4444'];
+const COPY_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
 
-let rows = [], cols = [], timer = null;
+let rows = [], cols = [], knownIds = new Set(), firstLoad = true, left = REFRESH_SECONDS, ticker = null, busy = false;
 const $ = id => document.getElementById(id);
-const COPY_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
 
-function label(c){ return LABELS[c] || c.replace(/_/g,' ').replace(/\b\w/g, m=>m.toUpperCase()); }
+const label = c => LABELS[c] || c.replace(/_/g,' ').replace(/\b\w/g, m => m.toUpperCase());
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 
-// turn a long user-agent string into something short and readable
 function shortUA(ua){
   if(!ua) return '';
-  let os = /Windows/.test(ua)?'Windows':/Mac OS X|Macintosh/.test(ua)?'Mac':/Android/.test(ua)?'Android':
-           /iPhone|iPad|iOS/.test(ua)?'iOS':/Linux/.test(ua)?'Linux':'';
-  let m = ua.match(/(Edg|OPR|Chrome|Firefox|Safari)\/(\d+)/);
-  let br = m ? ({Edg:'Edge',OPR:'Opera'}[m[1]]||m[1])+' '+m[2] : 'Browser';
-  return os ? br+' · '+os : br;
+  const os = /Windows/.test(ua)?'Windows':/Android/.test(ua)?'Android':/iPhone|iPad/.test(ua)?'iPhone':/Mac OS X/.test(ua)?'Mac':/Linux/.test(ua)?'Linux':'';
+  const m = ua.match(/(Edg|OPR|Chrome|Firefox|Safari)\/(\d+)/);
+  const br = m ? ({Edg:'Edge',OPR:'Opera'}[m[1]] || m[1]) + ' ' + m[2] : 'Browser';
+  return os ? br + ' · ' + os : br;
 }
+function niceDate(v){
+  const d = new Date(v); if (isNaN(d)) return esc(v);
+  return d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}) +
+         '<small>' + d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit',second:'2-digit'}) + '</small>';
+}
+function color(s){ let h=0; for (const ch of String(s)) h=(h*31+ch.charCodeAt(0))>>>0; return COLORS[h % COLORS.length]; }
 
-function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1200); }
-
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1300); }
 function copy(text){
-  navigator.clipboard.writeText(text).then(()=>toast('Copied')).catch(()=>{
+  navigator.clipboard.writeText(text).then(()=>toast('✓ Copied')).catch(()=>{
     const ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select();
-    try{ document.execCommand('copy'); toast('Copied'); }catch(e){ toast('Copy failed'); }
-    ta.remove();
+    try{ document.execCommand('copy'); toast('✓ Copied'); }catch(e){ toast('Copy failed'); } ta.remove();
   });
 }
 
 async function load(pw){
-  const r = await fetch('/entries', {
-    method:'POST',
+  const r = await fetch('/entries?t=' + Date.now(), {      // ?t= stops the browser re-using an old answer
+    method:'POST', cache:'no-store',
     headers:{ 'Content-Type':'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ password: pw }).toString()
   });
-  if (r.status === 401) { const e=new Error('wrong'); e.auth=true; throw e; }
-  if (!r.ok) throw new Error('Server error ('+r.status+')');
+  if (r.status === 401) { const e = new Error('wrong'); e.auth = true; throw e; }
+  if (!r.ok) throw new Error('Server error (' + r.status + ')');
   const data = await r.json();
   rows = Array.isArray(data.rows) ? data.rows : [];
-  const order = ['id','behappy','wehappy','user_agent','ip_address','created_at'];
   const seen = new Set(); cols = [];
-  order.forEach(c => { if (rows.some(r=>c in r)) { cols.push(c); seen.add(c); } });
-  rows.forEach(r => Object.keys(r).forEach(c => { if (!seen.has(c)) { cols.push(c); seen.add(c); } }));
+  ORDER.forEach(c => { if (rows.some(x => c in x)) { cols.push(c); seen.add(c); } });
+  rows.forEach(x => Object.keys(x).forEach(c => { if (!seen.has(c)) { cols.push(c); seen.add(c); } }));
   render();
+  $('updated').textContent = 'Last updated ' + new Date().toLocaleTimeString();
+}
+
+function cellHTML(c, v){
+  if (v === null || v === undefined || v === '') return '<span style="color:var(--muted)">—</span>';
+  if (c === 'behappy') return '<div class="person"><span class="avatar" style="background:'+color(v)+'">'+esc(String(v).charAt(0).toUpperCase())+'</span>'+esc(v)+'</div>';
+  if (c === 'user_agent') return '<span class="chip" title="'+esc(v)+'">'+esc(shortUA(v))+'</span>';
+  if (c === 'ip_address') return '<span class="ip">'+esc(v)+'</span>';
+  if (c === 'created_at') return '<span class="date">'+niceDate(v)+'</span>';
+  if (c === 'id') return esc(v);
+  return esc(v);
 }
 
 function render(){
   const q = $('search').value.trim().toLowerCase();
-  const shown = q ? rows.filter(r => cols.some(c => String(r[c]??'').toLowerCase().includes(q))) : rows;
+  const shown = q ? rows.filter(r => cols.some(c => String(r[c] ?? '').toLowerCase().includes(q))) : rows;
   $('count').textContent = '(' + shown.length + (q ? ' of ' + rows.length : '') + ')';
+  $('thead').innerHTML = cols.map(c => '<th>' + label(c) + '</th>').join('') + '<th>Copy</th>';
 
-  $('colgroup').innerHTML = cols.map(c => '<col style="width:'+(WIDTHS[c]||'auto')+'">').join('') + '<col style="width:42px">';
-  $('thead').innerHTML = cols.map(c => '<th>'+label(c)+'</th>').join('') + '<th></th>';
-
-  const tbody = $('tbody');
   if (!shown.length){
-    tbody.innerHTML = '';
+    $('tbody').innerHTML = '';
     $('empty').textContent = rows.length ? 'No matches.' : 'No entries yet.';
     $('empty').classList.remove('hidden');
-    return;
-  }
-  $('empty').classList.add('hidden');
-
-  tbody.innerHTML = shown.map(r => {
-    const cells = cols.map(c => {
-      const raw = r[c] ?? '';
-      const disp = SHORTEN.includes(c) ? shortUA(String(raw)) : String(raw);
-      const cls = c==='id' ? ' class="num"' : (c==='behappy' ? ' class="strong"' : '');
-      const title = esc(String(raw));
-      if (COPYCELLS.includes(c) && raw !== ''){
-        return '<td'+cls+'><div class="cell"><span class="val" title="'+title+'">'+esc(disp)+'</span>'+
-               '<button class="cp" data-copy="'+esc(String(raw))+'" title="Copy">'+COPY_SVG+'</button></div></td>';
-      }
-      return '<td'+cls+'><span class="val" title="'+title+'">'+esc(disp)+'</span></td>';
+  } else {
+    $('empty').classList.add('hidden');
+    $('tbody').innerHTML = shown.map(r => {
+      const isNew = !firstLoad && r.id !== undefined && !knownIds.has(r.id);
+      const tds = cols.map(c => {
+        const v = r[c];
+        const cls = c === 'id' ? ' class="num"' : '';
+        let inner = cellHTML(c, v);
+        if (COPYCELLS.includes(c) && v) inner = '<div class="withcopy">' + inner + '<button class="cp" data-copy="'+esc(v)+'" title="Copy">'+COPY_SVG+'</button></div>';
+        return '<td' + cls + ' data-l="' + label(c) + '">' + inner + '</td>';
+      }).join('');
+      const rowText = cols.map(c => label(c) + ': ' + (r[c] ?? '')).join('  |  ');
+      return '<tr' + (isNew ? ' class="new"' : '') + '>' + tds +
+             '<td data-l="Copy row"><button class="cp" data-copy="'+esc(rowText)+'" title="Copy whole row">'+COPY_SVG+'</button></td></tr>';
     }).join('');
-    const rowText = esc(cols.map(c => label(c)+': '+(r[c]??'')).join('  |  '));
-    return '<tr>'+cells+'<td><button class="cp" data-copy="'+rowText+'" title="Copy row">'+COPY_SVG+'</button></td></tr>';
-  }).join('');
-
-  tbody.querySelectorAll('.cp').forEach(b => b.addEventListener('click', () => copy(decode(b.getAttribute('data-copy')))));
+    $('tbody').querySelectorAll('.cp').forEach(b => b.onclick = () => {
+      const d = document.createElement('textarea'); d.innerHTML = b.getAttribute('data-copy'); copy(d.value);
+    });
+  }
+  rows.forEach(r => knownIds.add(r.id));
+  firstLoad = false;
 }
-
-function esc(s){ return s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-function decode(s){ const d=document.createElement('textarea'); d.innerHTML=s; return d.value; }
 
 function copyAll(){
   const q = $('search').value.trim().toLowerCase();
-  const shown = q ? rows.filter(r => cols.some(c => String(r[c]??'').toLowerCase().includes(q))) : rows;
-  const header = cols.map(label).join('\t');
-  const lines = shown.map(r => cols.map(c => String(r[c]??'')).join('\t'));
-  copy([header, ...lines].join('\n'));
+  const shown = q ? rows.filter(r => cols.some(c => String(r[c] ?? '').toLowerCase().includes(q))) : rows;
+  copy([cols.map(label).join('\t'), ...shown.map(r => cols.map(c => String(r[c] ?? '')).join('\t'))].join('\n'));
 }
 
-// ---- auto-refresh every 5s (silent; keeps your search filter) ----
+// ===== auto-refresh: counts down 5,4,3,2,1 then reloads =====
 function startAuto(){
-  stopAuto();
-  timer = setInterval(async () => {
-    if (document.hidden) return;                 // pause when tab not visible
-    const pw = localStorage.getItem(KEY); if (!pw) return;
-    try{ await load(pw); }
-    catch(err){ if(err.auth){ stopAuto(); localStorage.removeItem(KEY); showLogin(); } }
-  }, REFRESH_MS);
+  stopAuto(); left = REFRESH_SECONDS;
+  ticker = setInterval(async () => {
+    left--;
+    if (left <= 0){
+      left = REFRESH_SECONDS;
+      if (busy) return; busy = true;
+      try { await load(localStorage.getItem(KEY) || ''); }
+      catch (err) { if (err.auth) { localStorage.removeItem(KEY); showLogin(); } else $('updated').textContent = '⚠ Could not refresh, retrying…'; }
+      busy = false;
+    }
+    $('countdown').textContent = 'Auto-refresh in ' + left + 's';
+  }, 1000);
 }
-function stopAuto(){ if (timer){ clearInterval(timer); timer=null; } }
+function stopAuto(){ if (ticker) { clearInterval(ticker); ticker = null; } }
 
 function showTable(){ $('loginView').classList.add('hidden'); $('tableView').classList.remove('hidden'); startAuto(); }
 function showLogin(){ stopAuto(); $('tableView').classList.add('hidden'); $('loginView').classList.remove('hidden'); $('pw').value=''; $('pw').focus(); }
 
-// ---- login ----
-$('loginForm').addEventListener('submit', async e => {
-  e.preventDefault();
+// ===== buttons =====
+$('loginForm').onsubmit = async e => {
+  e.preventDefault(); $('loginErr').textContent = '';
   const pw = $('pw').value;
-  $('loginErr').textContent = '';
-  try{ await load(pw); localStorage.setItem(KEY, pw); showTable(); }
-  catch(err){ $('loginErr').textContent = err.auth ? 'Wrong password.' : (err.message || 'Could not load.'); }
-});
+  try { await load(pw); localStorage.setItem(KEY, pw); showTable(); }
+  catch (err) { $('loginErr').textContent = err.auth ? 'Wrong password.' : (err.message || 'Could not load.'); }
+};
+$('search').oninput = render;
+$('refresh').onclick = async () => { try { await load(localStorage.getItem(KEY) || ''); left = REFRESH_SECONDS; toast('↻ Refreshed'); } catch (e) { toast('Refresh failed'); } };
+$('copyAll').onclick = copyAll;
+$('logout').onclick = () => { localStorage.removeItem(KEY); showLogin(); };
+function applyTheme(t){ document.body.classList.toggle('dark', t === 'dark'); $('theme').textContent = t === 'dark' ? '☀️ Light' : '🌙 Dark'; localStorage.setItem('viewTheme', t); }
+$('theme').onclick = () => applyTheme(document.body.classList.contains('dark') ? 'light' : 'dark');
+applyTheme(localStorage.getItem('viewTheme') || 'light');
 
-$('search').addEventListener('input', render);
-$('refresh').addEventListener('click', async () => {
-  const pw = localStorage.getItem(KEY) || '';
-  try{ await load(pw); toast('Refreshed'); }
-  catch(err){ if(err.auth){ localStorage.removeItem(KEY); showLogin(); } else toast('Refresh failed'); }
-});
-$('copyAll').addEventListener('click', copyAll);
-$('logout').addEventListener('click', () => { localStorage.removeItem(KEY); showLogin(); });
-
-// ---- auto-login if already unlocked on this device ----
+// ===== stay logged in on this device =====
 (async () => {
-  const pw = localStorage.getItem(KEY);
-  if (!pw) return;
-  try{ await load(pw); showTable(); }
-  catch(err){ localStorage.removeItem(KEY); }
+  const pw = localStorage.getItem(KEY); if (!pw) return;
+  try { await load(pw); showTable(); } catch (e) { localStorage.removeItem(KEY); }
 })();
 </script>
 </body>
