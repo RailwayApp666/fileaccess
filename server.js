@@ -124,6 +124,50 @@ function handleSubmit(req, res) {
   });
 }
 
+// ---------- 1b. View Entries: POST /entries ----------
+// The View Entries page (view.html) sends the password here. We pass it on to
+// save-api's /entries read endpoint (adding the X-Project header), and hand
+// save-api's JSON answer straight back. This keeps ".php" hidden: the page
+// only ever talks to this website, never to save-api directly. READ ONLY.
+function handleEntries(req, res) {
+  const sendJson = (code, text) => {
+    res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(text);
+  };
+
+  if (!(req.headers['content-type'] || '').startsWith('application/x-www-form-urlencoded')) {
+    return sendJson(400, '{"error":"bad request"}');
+  }
+
+  const chunks = [];
+  let size = 0;
+  let tooBig = false;
+  req.on('data', chunk => {
+    size += chunk.length;
+    if (size > MAX_BODY) { tooBig = true; return; }
+    chunks.push(chunk);
+  });
+  req.on('end', async () => {
+    if (tooBig) { return sendJson(413, '{"error":"request too big"}'); }
+    try {
+      const url = new URL('/entries', API_URL).toString();   // save-api's read endpoint
+      const r = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'X-Project': PROJECT_NAME          // tells save-api which project to read
+        },
+        body: Buffer.concat(chunks).toString('utf8')
+      });
+      const text = await r.text();
+      sendJson(r.status, text);
+    } catch (e) {
+      console.error('Could not reach save-api /entries:', e.message);
+      sendJson(502, '{"error":"could not reach save-api"}');
+    }
+  });
+}
+
 // ---------- 2. Showing pages: GET ----------
 function handleFile(req, res) {
   let urlPath;
@@ -153,7 +197,8 @@ function handleFile(req, res) {
 
 http.createServer((req, res) => {
   const pathname = req.url.split('?')[0];
-  if (req.method === 'POST' && pathname === '/submit') return handleSubmit(req, res);
+  if (req.method === 'POST' && pathname === '/submit')  return handleSubmit(req, res);
+  if (req.method === 'POST' && pathname === '/entries') return handleEntries(req, res);
   if (req.method === 'GET' || req.method === 'HEAD') return handleFile(req, res);
   res.writeHead(404);
   res.end('Not found');
