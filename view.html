@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>View Entries</title>
+<style>
+  :root{
+    --bg:#0f141b; --panel:#161d27; --panel2:#1c2531; --line:#263241;
+    --text:#e6edf5; --muted:#8b98a9; --accent:#4c9ffe; --accent2:#2f6fd0;
+    --ok:#2ecc71; --danger:#ff6b6b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  .wrap{max-width:1100px;margin:0 auto;padding:24px}
+
+  /* ---------- login ---------- */
+  .login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:32px;width:100%;max-width:360px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+  .card h1{margin:0 0 4px;font-size:20px}
+  .card p{margin:0 0 20px;color:var(--muted);font-size:13px}
+  label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+  input[type=password],input[type=text]{width:100%;padding:11px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;color:var(--text);font-size:15px;outline:none}
+  input:focus{border-color:var(--accent)}
+  .btn{background:var(--accent);color:#fff;border:0;border-radius:9px;padding:11px 16px;font-size:14px;font-weight:600;cursor:pointer}
+  .btn:hover{background:var(--accent2)}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}
+  .btn.ghost:hover{color:var(--text);border-color:var(--accent)}
+  .err{color:var(--danger);font-size:13px;margin-top:10px;min-height:18px}
+
+  /* ---------- table page ---------- */
+  .topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  .topbar h1{margin:0;font-size:20px;flex:1}
+  .count{color:var(--muted);font-size:13px}
+  .search{flex:1;min-width:180px;max-width:320px}
+  .tablewrap{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:auto}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:top}
+  th{background:var(--panel2);color:var(--muted);font-weight:600;position:sticky;top:0;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+  tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:#1a2230}
+  td .cell{display:flex;align-items:center;gap:8px}
+  td .val{max-width:360px;overflow:hidden;text-overflow:ellipsis}
+  .cp{opacity:0;background:transparent;border:0;color:var(--muted);cursor:pointer;padding:2px;border-radius:6px;font-size:14px;line-height:1;transition:.12s}
+  tr:hover .cp{opacity:.8}
+  .cp:hover{opacity:1;color:var(--accent);background:var(--panel2)}
+  .empty{padding:40px;text-align:center;color:var(--muted)}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ok);color:#06240f;font-weight:600;padding:9px 16px;border-radius:9px;opacity:0;transition:.2s;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .hidden{display:none !important}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="loginView" class="login">
+  <form id="loginForm" class="card" autocomplete="off">
+    <h1>View Entries</h1>
+    <p>Enter the password to see your saved entries.</p>
+    <label for="pw">Password</label>
+    <input type="password" id="pw" autofocus>
+    <div class="err" id="loginErr"></div>
+    <button class="btn" type="submit" style="width:100%;margin-top:14px">Unlock</button>
+  </form>
+</div>
+
+<!-- ============ TABLE ============ -->
+<div id="tableView" class="wrap hidden">
+  <div class="topbar">
+    <h1>Entries <span class="count" id="count"></span></h1>
+    <input class="search" type="text" id="search" placeholder="Search…">
+    <button class="btn ghost" id="refresh">Refresh</button>
+    <button class="btn ghost" id="copyAll">Copy all</button>
+    <button class="btn ghost" id="logout">Log out</button>
+  </div>
+  <div class="tablewrap">
+    <table id="table">
+      <thead><tr id="thead"></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="empty hidden" id="empty">No entries yet.</div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Copied</div>
+
+<script>
+// ---- friendly names for known columns (others shown as-is, prettified) ----
+const LABELS = { id:'#', behappy:'Name', wehappy:'Age / School', user_agent:'Browser', ip_address:'IP', created_at:'Saved at' };
+// columns to hide entirely (none by default)
+const HIDE = [];
+// which columns get a per-cell copy button
+const COPYCELLS = ['behappy','wehappy'];
+const KEY = 'viewEntriesPw';
+
+let rows = [], cols = [];
+
+const $ = id => document.getElementById(id);
+
+function label(c){ return LABELS[c] || c.replace(/_/g,' ').replace(/\b\w/g, m=>m.toUpperCase()); }
+
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1200); }
+
+function copy(text){
+  navigator.clipboard.writeText(text).then(()=>toast('Copied')).catch(()=>{
+    const ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); toast('Copied'); }catch(e){ toast('Copy failed'); }
+    ta.remove();
+  });
+}
+
+async function load(pw){
+  const body = new URLSearchParams({ password: pw }).toString();
+  const r = await fetch('/entries', {
+    method:'POST',
+    headers:{ 'Content-Type':'application/x-www-form-urlencoded' },
+    body
+  });
+  if (r.status === 401) { const e=new Error('wrong'); e.auth=true; throw e; }
+  if (!r.ok) throw new Error('Server error ('+r.status+')');
+  const data = await r.json();
+  rows = Array.isArray(data.rows) ? data.rows : [];
+  // column order: known labels first in a sensible order, then any extras
+  const order = ['id','behappy','wehappy','user_agent','ip_address','created_at'];
+  const seen = new Set();
+  cols = [];
+  order.forEach(c => { if (rows.some(r=>c in r) && !HIDE.includes(c)) { cols.push(c); seen.add(c); } });
+  rows.forEach(r => Object.keys(r).forEach(c => { if (!seen.has(c) && !HIDE.includes(c)) { cols.push(c); seen.add(c); } }));
+  render();
+}
+
+function render(){
+  const q = $('search').value.trim().toLowerCase();
+  const shown = q ? rows.filter(r => cols.some(c => String(r[c]??'').toLowerCase().includes(q))) : rows;
+
+  $('count').textContent = '(' + shown.length + (q ? ' of ' + rows.length : '') + ')';
+
+  const thead = $('thead');
+  thead.innerHTML = cols.map(c => '<th>'+label(c)+'</th>').join('') + '<th></th>';
+
+  const tbody = $('tbody');
+  if (!shown.length){
+    tbody.innerHTML = '';
+    $('empty').textContent = rows.length ? 'No matches.' : 'No entries yet.';
+    $('empty').classList.remove('hidden');
+    return;
+  }
+  $('empty').classList.add('hidden');
+
+  tbody.innerHTML = shown.map(r => {
+    const cells = cols.map(c => {
+      const v = r[c] ?? '';
+      const safe = esc(String(v));
+      if (COPYCELLS.includes(c) && v !== ''){
+        return '<td><div class="cell"><span class="val" title="'+safe+'">'+safe+'</span>'+
+               '<button class="cp" data-copy="'+safe+'" title="Copy">⧉</button></div></td>';
+      }
+      return '<td><span class="val" title="'+safe+'">'+safe+'</span></td>';
+    }).join('');
+    const rowText = esc(cols.map(c => label(c)+': '+(r[c]??'')).join('  |  '));
+    return '<tr>'+cells+'<td><button class="cp" data-copy="'+rowText+'" title="Copy row">⧉</button></td></tr>';
+  }).join('');
+
+  tbody.querySelectorAll('.cp').forEach(b => b.addEventListener('click', () => copy(decode(b.getAttribute('data-copy')))));
+}
+
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function decode(s){ const d=document.createElement('textarea'); d.innerHTML=s; return d.value; }
+
+function copyAll(){
+  const q = $('search').value.trim().toLowerCase();
+  const shown = q ? rows.filter(r => cols.some(c => String(r[c]??'').toLowerCase().includes(q))) : rows;
+  const header = cols.map(label).join('\t');
+  const lines = shown.map(r => cols.map(c => String(r[c]??'')).join('\t'));
+  copy([header, ...lines].join('\n'));
+}
+
+function showTable(){ $('loginView').classList.add('hidden'); $('tableView').classList.remove('hidden'); }
+function showLogin(){ $('tableView').classList.add('hidden'); $('loginView').classList.remove('hidden'); $('pw').value=''; $('pw').focus(); }
+
+// ---- login ----
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const pw = $('pw').value;
+  $('loginErr').textContent = '';
+  try{
+    await load(pw);
+    localStorage.setItem(KEY, pw);   // stay logged in on this device
+    showTable();
+  }catch(err){
+    $('loginErr').textContent = err.auth ? 'Wrong password.' : (err.message || 'Could not load.');
+  }
+});
+
+$('search').addEventListener('input', render);
+$('refresh').addEventListener('click', async () => {
+  const pw = localStorage.getItem(KEY) || '';
+  try{ await load(pw); toast('Refreshed'); }
+  catch(err){ if(err.auth){ localStorage.removeItem(KEY); showLogin(); } else toast('Refresh failed'); }
+});
+$('copyAll').addEventListener('click', copyAll);
+$('logout').addEventListener('click', () => { localStorage.removeItem(KEY); showLogin(); });
+
+// ---- auto-login if already unlocked on this device ----
+(async () => {
+  const pw = localStorage.getItem(KEY);
+  if (!pw) return;
+  try{ await load(pw); showTable(); }
+  catch(err){ localStorage.removeItem(KEY); /* stay on login */ }
+})();
+</script>
+</body>
+</html>
